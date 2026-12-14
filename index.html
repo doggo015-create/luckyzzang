@@ -1,0 +1,988 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 행운 - 동서양 종합 점술 클로버 뷰어</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Serif KR & Pretendard/Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['"Noto Serif KR"', 'serif'],
+                    },
+                    colors: {
+                        mystic: {
+                            950: '#090d16',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        },
+                        clover: {
+                            light: '#86efac',
+                            DEFAULT: '#22c55e',
+                            dark: '#15803d',
+                            gold: '#facc15'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 20s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-8px) rotate(2deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-mystic-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 relative overflow-x-hidden">
+
+    <!-- 배경 신비로운 오라 효과 -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-emerald-900/20 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/3 -right-32 w-96 h-96 bg-indigo-900/20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-32 left-1/4 w-96 h-96 bg-amber-900/15 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- 커스텀 알림 토스트 (alert 대체) -->
+    <div id="toast-box" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform -translate-y-4">
+        <div class="bg-slate-800/95 backdrop-blur-md border border-emerald-500/40 text-slate-100 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-medium">
+            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span id="toast-message">알림 메시지</span>
+        </div>
+    </div>
+
+    <!-- 메인 컨테이너 -->
+    <div class="relative z-10 max-w-3xl mx-auto px-4 py-6 sm:py-10">
+        
+        <!-- 헤더 -->
+        <header class="text-center mb-8">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold tracking-wider uppercase mb-3">
+                <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                <span>동서양 통합 신탁 시스템</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-serif font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 via-amber-100 to-emerald-300 tracking-tight">
+                오늘의 행운
+            </h1>
+            <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-lg mx-auto">
+                사주명리(四柱命理) · 서양 점성술 · 수비학 · 메이저 타로 아르카나를 총동원하여 당신의 행운을 네잎클로버로 피워냅니다.
+            </p>
+        </header>
+
+        <!-- 사용자 생년월일 입력 패널 -->
+        <section class="bg-slate-900/70 backdrop-blur-xl border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl mb-6">
+            <form id="fortune-form" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4">
+                    <!-- 이름/닉네임 (선택) -->
+                    <div class="sm:col-span-4">
+                        <label for="user-name" class="block text-xs font-medium text-slate-400 mb-1.5">이름 (선택)</label>
+                        <input type="text" id="user-name" placeholder="예: 홍길동" maxlength="12"
+                            class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition">
+                    </div>
+                    <!-- 생년월일 -->
+                    <div class="sm:col-span-5">
+                        <label for="birth-date" class="block text-xs font-medium text-slate-400 mb-1.5">생년월일 (양력 기준)</label>
+                        <input type="date" id="birth-date" required
+                            class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition [color-scheme:dark]">
+                    </div>
+                    <!-- 태어난 시간대 -->
+                    <div class="sm:col-span-3">
+                        <label for="birth-time" class="block text-xs font-medium text-slate-400 mb-1.5">태어난 시(時)</label>
+                        <select id="birth-time"
+                            class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition">
+                            <option value="unknown">모름</option>
+                            <option value="0">자시 (23:30~01:29)</option>
+                            <option value="1">축시 (01:30~03:29)</option>
+                            <option value="2">인시 (03:30~05:29)</option>
+                            <option value="3">묘시 (05:30~07:29)</option>
+                            <option value="4">진시 (07:30~09:29)</option>
+                            <option value="5">사시 (09:30~11:29)</option>
+                            <option value="6">오시 (11:30~13:29)</option>
+                            <option value="7">미시 (13:30~15:29)</option>
+                            <option value="8">신시 (15:30~17:29)</option>
+                            <option value="9">유시 (17:30~19:29)</option>
+                            <option value="10">술시 (19:30~21:29)</option>
+                            <option value="11">해시 (21:30~23:29)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                    <div id="user-astro-badges" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+                        <span>생년월일을 입력하고 천기(天機)를 확인하세요.</span>
+                    </div>
+                    <button type="submit"
+                        class="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm rounded-xl shadow-lg shadow-emerald-950/50 transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="wand-2" class="w-4 h-4"></i>
+                        <span>운세 점치기</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 탭 전환: 오늘의 운세 vs 이번 주 운세 -->
+        <div class="flex p-1 bg-slate-900/90 border border-slate-800 rounded-2xl mb-6 max-w-md mx-auto">
+            <button type="button" id="tab-today" onclick="switchTab('today')"
+                class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-md cursor-pointer">
+                오늘의 운세
+            </button>
+            <button type="button" id="tab-week" onclick="switchTab('week')"
+                class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-white cursor-pointer">
+                이번 주의 운세
+            </button>
+        </div>
+
+        <!-- 결과 뷰어 영역 -->
+        <main id="result-container" class="space-y-6">
+            
+            <!-- 핵심 네잎클로버 행운 뷰어 카드 -->
+            <div class="bg-gradient-to-b from-slate-900/90 to-slate-900/60 backdrop-blur-xl border border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+                
+                <!-- 상단 날짜 및 종합 등급 배지 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                    <div>
+                        <span id="target-period-label" class="text-xs font-semibold uppercase tracking-wider text-emerald-400 block">TODAY'S FORTUNE</span>
+                        <h2 id="target-date-text" class="text-lg sm:text-xl font-bold text-white mt-0.5">2026년 12월 14일 (월)</h2>
+                    </div>
+                    <div id="luck-grade-badge" class="px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-sm flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span id="luck-grade-text">아주 좋음 (4잎 만개)</span>
+                    </div>
+                </div>
+
+                <!-- 중앙 네잎클로버 인터랙티브 SVG 스테이지 -->
+                <div class="flex flex-col items-center justify-center my-4 sm:my-6 relative">
+                    <!-- 배경 마법진 링 -->
+                    <div class="w-64 h-64 sm:w-72 sm:h-72 rounded-full border border-dashed border-emerald-500/20 absolute animate-spin-slow pointer-events-none flex items-center justify-center">
+                        <div class="w-52 h-52 sm:w-60 sm:h-60 rounded-full border border-amber-400/15"></div>
+                    </div>
+
+                    <!-- 클로버 SVG -->
+                    <div class="relative w-60 h-60 sm:w-68 sm:h-68 flex items-center justify-center animate-float">
+                        <svg id="clover-svg" viewBox="0 0 240 240" class="w-full h-full drop-shadow-[0_0_25px_rgba(34,197,94,0.35)]">
+                            <defs>
+                                <!-- 살아있는 잎 그라데이션 -->
+                                <radialGradient id="leafActiveGrad" cx="35%" cy="35%" r="70%">
+                                    <stop offset="0%" stop-color="#86efac" />
+                                    <stop offset="55%" stop-color="#22c55e" />
+                                    <stop offset="100%" stop-color="#14532d" />
+                                </radialGradient>
+                                <!-- 황금 만개(4잎) 특별 그라데이션 -->
+                                <radialGradient id="leafGoldGrad" cx="35%" cy="35%" r="70%">
+                                    <stop offset="0%" stop-color="#fef08a" />
+                                    <stop offset="45%" stop-color="#4ade80" />
+                                    <stop offset="100%" stop-color="#15803d" />
+                                </radialGradient>
+                                <!-- 떨어진(빈) 잎 점선/어두운 그라데이션 -->
+                                <radialGradient id="leafEmptyGrad" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#1e293b" stop-opacity="0.35" />
+                                    <stop offset="100%" stop-color="#0f172a" stop-opacity="0.15" />
+                                </radialGradient>
+                            </defs>
+
+                            <!-- 클로버 줄기 -->
+                            <path d="M 120 122 Q 118 175 136 222" fill="none" stroke="#16a34a" stroke-width="5.5" stroke-linecap="round" />
+                            <path d="M 120 122 Q 118 175 136 222" fill="none" stroke="#86efac" stroke-width="1.5" stroke-linecap="round" opacity="0.6" />
+
+                            <!-- 잎 1: 상단 (12시 방향 - 명리/천운의 잎) -->
+                            <g id="leaf-1" class="transition-all duration-700 origin-[120px_120px]">
+                                <path d="M 120 116 C 102 92, 82 56, 104 42 C 113 36, 118 44, 120 50 C 122 44, 127 36, 136 42 C 158 56, 138 92, 120 116 Z"
+                                    fill="url(#leafActiveGrad)" stroke="#bbf7d0" stroke-width="1.2" />
+                                <!-- 잎맥 -->
+                                <path d="M 120 112 L 120 56" stroke="#dcfce7" stroke-width="1" stroke-linecap="round" opacity="0.5" />
+                            </g>
+
+                            <!-- 잎 2: 우측 (3시 방향 - 별자리/재물의 잎) -->
+                            <g id="leaf-2" class="transition-all duration-700 origin-[120px_120px]" transform="rotate(90 120 120)">
+                                <path d="M 120 116 C 102 92, 82 56, 104 42 C 113 36, 118 44, 120 50 C 122 44, 127 36, 136 42 C 158 56, 138 92, 120 116 Z"
+                                    fill="url(#leafActiveGrad)" stroke="#bbf7d0" stroke-width="1.2" />
+                                <path d="M 120 112 L 120 56" stroke="#dcfce7" stroke-width="1" stroke-linecap="round" opacity="0.5" />
+                            </g>
+
+                            <!-- 잎 3: 하단 (6시 방향 - 수비학/건강의 잎) -->
+                            <g id="leaf-3" class="transition-all duration-700 origin-[120px_120px]" transform="rotate(180 120 120)">
+                                <path d="M 120 116 C 102 92, 82 56, 104 42 C 113 36, 118 44, 120 50 C 122 44, 127 36, 136 42 C 158 56, 138 92, 120 116 Z"
+                                    fill="url(#leafActiveGrad)" stroke="#bbf7d0" stroke-width="1.2" />
+                                <path d="M 120 112 L 120 56" stroke="#dcfce7" stroke-width="1" stroke-linecap="round" opacity="0.5" />
+                            </g>
+
+                            <!-- 잎 4: 좌측 (9시 방향 - 타로/기적의 네 번째 잎) -->
+                            <g id="leaf-4" class="transition-all duration-700 origin-[120px_120px]" transform="rotate(270 120 120)">
+                                <path d="M 120 116 C 102 92, 82 56, 104 42 C 113 36, 118 44, 120 50 C 122 44, 127 36, 136 42 C 158 56, 138 92, 120 116 Z"
+                                    fill="url(#leafActiveGrad)" stroke="#bbf7d0" stroke-width="1.2" />
+                                <path d="M 120 112 L 120 56" stroke="#dcfce7" stroke-width="1" stroke-linecap="round" opacity="0.5" />
+                            </g>
+
+                            <!-- 중앙 이슬방울/코어 -->
+                            <circle cx="120" cy="120" r="5" fill="#fef08a" opacity="0.9" />
+                        </svg>
+                    </div>
+
+                    <!-- 잎사귀 개수 상태 설명 바 -->
+                    <div class="mt-4 text-center max-w-md">
+                        <div class="flex items-center justify-center gap-2 mb-2">
+                            <span id="leaf-count-dots" class="inline-flex gap-1.5">
+                                <!-- JS로 4개의 잎 상태 인디케이터 렌더링 -->
+                            </span>
+                            <span id="fortune-score-text" class="text-sm font-bold text-emerald-300 ml-1">종합 행운 지수 92점</span>
+                        </div>
+                        <p id="clover-summary-quote" class="font-serif text-base sm:text-lg text-slate-100 leading-relaxed">
+                            "네 장의 잎이 모두 찬란히 빛납니다. 동서양의 길성이 한곳에 모여 뜻밖의 행운과 성취를 부르는 날입니다."
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 잎사귀 등급 범례 (Legend) -->
+                <div class="mt-6 pt-5 border-t border-slate-800/80 grid grid-cols-5 gap-1.5 text-center text-[11px] sm:text-xs">
+                    <div id="legend-4" class="p-2 rounded-xl bg-slate-950/50 border border-slate-800 transition">
+                        <div class="font-bold text-emerald-400">🍀 4잎</div>
+                        <div class="text-slate-400 mt-0.5">아주 좋음</div>
+                    </div>
+                    <div id="legend-3" class="p-2 rounded-xl bg-slate-950/50 border border-slate-800 transition">
+                        <div class="font-bold text-teal-400">☘️ 3잎</div>
+                        <div class="text-slate-400 mt-0.5">좋음</div>
+                    </div>
+                    <div id="legend-2" class="p-2 rounded-xl bg-slate-950/50 border border-slate-800 transition">
+                        <div class="font-bold text-amber-300">🌿 2잎</div>
+                        <div class="text-slate-400 mt-0.5">보통</div>
+                    </div>
+                    <div id="legend-1" class="p-2 rounded-xl bg-slate-950/50 border border-slate-800 transition">
+                        <div class="font-bold text-orange-400">🌱 1잎</div>
+                        <div class="text-slate-400 mt-0.5">주의</div>
+                    </div>
+                    <div id="legend-0" class="p-2 rounded-xl bg-slate-950/50 border border-slate-800 transition">
+                        <div class="font-bold text-rose-400">🥀 0잎</div>
+                        <div class="text-slate-400 mt-0.5">자중/휴식</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 이번 주 7일 미니 클로버 타임라인 (이번 주 탭 활성화 시 표시) -->
+            <div id="weekly-timeline-card" class="hidden bg-slate-900/75 backdrop-blur-xl border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="calendar-days" class="w-4 h-4 text-emerald-400"></i>
+                        <span>이번 주 요일별 클로버 변화</span>
+                    </h3>
+                    <span class="text-xs text-slate-400">요일을 누르면 상세 풀이 확인</span>
+                </div>
+                <div id="weekly-days-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+                    <!-- JS로 월~일 미니 클로버 카드 생성 -->
+                </div>
+            </div>
+
+            <!-- 4대 동서양 점술 시스템 상세 분석 그리드 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <!-- 1. 동양 사주명리학 (四柱命理) -->
+                <div class="bg-slate-900/75 backdrop-blur-xl border border-slate-800 rounded-3xl p-5 shadow-lg hover:border-emerald-500/30 transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300">
+                                <i data-lucide="yin-yang" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">동양 사주명리 · 일진(日辰)</h3>
+                                <p id="saju-meta" class="text-xs text-amber-300/90">갑자(甲子)일 · 목(木) 기운 상생</p>
+                            </div>
+                        </div>
+                        <span id="saju-score-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300">90점</span>
+                    </div>
+                    <p id="saju-desc" class="text-sm text-slate-300 leading-relaxed">
+                        천간과 지지의 기운이 조화롭게 어우러져 귀인의 도움이 따릅니다. 막혔던 일의 실마리가 풀리는 형국입니다.
+                    </p>
+                </div>
+
+                <!-- 2. 서양 황도 12궁 점성술 (Astrology) -->
+                <div class="bg-slate-900/75 backdrop-blur-xl border border-slate-800 rounded-3xl p-5 shadow-lg hover:border-indigo-500/30 transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-300">
+                                <i data-lucide="moon-star" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">서양 점성술 · 별자리 천궁도</h3>
+                                <p id="astro-meta" class="text-xs text-indigo-300/90">사수자리 · 목성 트라인(Trine)</p>
+                            </div>
+                        </div>
+                        <span id="astro-score-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-indigo-300">88점</span>
+                    </div>
+                    <p id="astro-desc" class="text-sm text-slate-300 leading-relaxed">
+                        수호성의 긍정적인 각도가 형성되어 직관력이 예리해집니다. 새로운 제안이나 배움에 과감히 뛰어들기 좋습니다.
+                    </p>
+                </div>
+
+                <!-- 3. 메이저 타로 아르카나 (Tarot) -->
+                <div class="bg-slate-900/75 backdrop-blur-xl border border-slate-800 rounded-3xl p-5 shadow-lg hover:border-purple-500/30 transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">신비 타로 · 오늘의 아르카나</h3>
+                                <p id="tarot-meta" class="text-xs text-purple-300/90">XIX. 태양 (The Sun) · 정방향</p>
+                            </div>
+                        </div>
+                        <span id="tarot-score-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-purple-300">95점</span>
+                    </div>
+                    <p id="tarot-desc" class="text-sm text-slate-300 leading-relaxed">
+                        어둠이 걷히고 밝은 에너지가 가득 차오릅니다. 주변 사람들에게 긍정적인 영향력을 전파하며 기쁜 소식을 듣게 됩니다.
+                    </p>
+                </div>
+
+                <!-- 4. 피타고라스 수비학 & 주역 괘상 (Numerology & I-Ching) -->
+                <div class="bg-slate-900/75 backdrop-blur-xl border border-slate-800 rounded-3xl p-5 shadow-lg hover:border-emerald-500/30 transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-300">
+                                <i data-lucide="hash" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">수비학 & 주역 64괘</h3>
+                                <p id="num-meta" class="text-xs text-emerald-300/90">행운수 7 · 지천태(地天泰) 괘</p>
+                            </div>
+                        </div>
+                        <span id="num-score-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300">86점</span>
+                    </div>
+                    <p id="num-desc" class="text-sm text-slate-300 leading-relaxed">
+                        하늘과 땅의 기운이 서로 소통하여 만사가 형통하는 흐름입니다. 작은 정성이 모여 큰 결실로 돌아옵니다.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- 행운의 개운(開運) 부적 아이템 & 공유 버튼 -->
+            <div class="bg-slate-900/75 backdrop-blur-xl border border-slate-800 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs sm:text-sm">
+                    <div class="px-3.5 py-2 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center gap-2">
+                        <span class="text-slate-400">행운의 색:</span>
+                        <span id="lucky-color" class="font-bold text-emerald-300">에메랄드 그린</span>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center gap-2">
+                        <span class="text-slate-400">행운의 방위:</span>
+                        <span id="lucky-dir" class="font-bold text-amber-300">동남쪽</span>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center gap-2">
+                        <span class="text-slate-400">행운의 숫자:</span>
+                        <span id="lucky-num" class="font-bold text-indigo-300">3, 8</span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="copyFortuneResult()"
+                    class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer shrink-0">
+                    <i data-lucide="share-2" class="w-4 h-4 text-emerald-400"></i>
+                    <span>오늘의 클로버 결과 복사</span>
+                </button>
+            </div>
+
+        </main>
+
+        <!-- 푸터 -->
+        <footer class="text-center text-xs text-slate-500 mt-10 pb-4">
+            <p>동서양의 명리학, 점성술, 타로, 주역, 수비학 알고리즘을 결합한 엔터테인먼트 운세 뷰어입니다.</p>
+        </footer>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 동서양 점술 데이터베이스 (명리학, 별자리, 타로, 주역, 수비학)
+        // =========================================================================
+        const CHEONGAN = ['갑(甲)', '을(乙)', '병(丙)', '정(丁)', '무(戊)', '기(己)', '경(庚)', '신(辛)', '임(壬)', '계(癸)'];
+        const JIJI = ['자(子)', '축(丑)', '인(寅)', '묘(卯)', '진(辰)', '사(巳)', '오(午)', '미(未)', '신(申)', '유(酉)', '술(戌)', '해(亥)'];
+        const OHAENG = ['목(木)', '목(木)', '화(火)', '화(火)', '토(土)', '토(土)', '금(金)', '금(金)', '수(水)', '수(水)'];
+        const ZODIAC_ANIMALS = ['쥐띠', '소띠', '호랑이띠', '토끼띠', '용띠', '뱀띠', '말띠', '양띠', '원숭이띠', '닭띠', '개띠', '돼지띠'];
+
+        const ZODIAC_SIGNS = [
+            { name: '염소자리', element: '흙(Earth)', ruler: '토성', start: [12, 22], end: [1, 19] },
+            { name: '물병자리', element: '바람(Air)', ruler: '천왕성', start: [1, 20], end: [2, 18] },
+            { name: '물고기자리', element: '물(Water)', ruler: '해왕성', start: [2, 19], end: [3, 20] },
+            { name: '양자리', element: '불(Fire)', ruler: '화성', start: [3, 21], end: [4, 19] },
+            { name: '황소자리', element: '흙(Earth)', ruler: '금성', start: [4, 20], end: [5, 20] },
+            { name: '쌍둥이자리', element: '바람(Air)', ruler: '수성', start: [5, 21], end: [6, 21] },
+            { name: '게자리', element: '물(Water)', ruler: '달', start: [6, 22], end: [7, 22] },
+            { name: '사자자리', element: '불(Fire)', ruler: '태양', start: [7, 23], end: [8, 22] },
+            { name: '처녀자리', element: '흙(Earth)', ruler: '수성', start: [8, 23], end: [9, 22] },
+            { name: '천칭자리', element: '바람(Air)', ruler: '금성', start: [9, 23], end: [10, 23] },
+            { name: '전갈자리', element: '물(Water)', ruler: '명왕성', start: [10, 24], end: [11, 22] },
+            { name: '사수자리', element: '불(Fire)', ruler: '목성', start: [11, 23], end: [12, 21] }
+        ];
+
+        const TAROT_CARDS = [
+            { num: '0', name: '바보 (The Fool)', bias: 6, desc: '얽매이지 않는 자유로운 영혼처럼 새로운 시작에 두려움 없이 발을 내디딜 때 행운이 열립니다.' },
+            { num: 'I', name: '마법사 (The Magician)', bias: 10, desc: '당신 안의 모든 재능과 도구가 준비되었습니다. 원하는 바를 현실로 창조하는 강력한 주도권의 날입니다.' },
+            { num: 'II', name: '여사제 (The High Priestess)', bias: 3, desc: '서두르기보다 내면의 직관과 지혜에 귀를 기울이세요. 조용한 통찰이 숨겨진 진실을 보여줍니다.' },
+            { num: 'III', name: '여황제 (The Empress)', bias: 11, desc: '풍요로움과 따뜻함이 감도는 시기입니다. 대인관계에서 사랑을 주고받으며 물질적·정서적 결실을 맺습니다.' },
+            { num: 'IV', name: '황제 (The Emperor)', bias: 7, desc: '흔들리지 않는 원칙과 리더십이 빛을 발합니다. 계획했던 일을 체계적으로 밀고 나가면 큰 성과를 얻습니다.' },
+            { num: 'VI', name: '연인 (The Lovers)', bias: 9, desc: '조화로운 선택과 인연의 축복이 따릅니다. 중요한 파트너십이나 마음의 끌림을 믿어도 좋은 시기입니다.' },
+            { num: 'VII', name: '전차 (The Chariot)', bias: 8, desc: '거침없는 추진력으로 장애물을 돌파합니다. 목표를 향한 집중력이 최고조에 달해 승리를 거머쥡니다.' },
+            { num: 'IX', name: '은둔자 (The Hermit)', bias: -4, desc: '잠시 소음을 끄고 자신을 돌아보는 시간이 필요합니다. 무리한 확장보다는 내실을 다지는 것이 현명합니다.' },
+            { num: 'X', name: '운명의 수레바퀴 (Wheel of Fortune)', bias: 12, desc: '거대한 행운의 전환점이 찾아옵니다. 우연처럼 다가오는 기회를 기쁘게 맞이하면 흐름이 크게 바뀝니다.' },
+            { num: 'XII', name: '매달린 사람 (The Hanged Man)', bias: -7, desc: '상황이 다소 정체된 듯 느껴질 수 있습니다. 관점을 반대로 바꾸어 바라보면 지혜로운 해답이 보입니다.' },
+            { num: 'XIV', name: '절제 (Temperance)', bias: 4, desc: '서로 다른 기운이 조화롭게 융합됩니다. 극단을 피하고 중용의 미덕을 지킬 때 평온과 행운이 유지됩니다.' },
+            { num: 'XVI', name: '탑 (The Tower)', bias: -12, desc: '예상치 못한 변화나 계획의 수정이 생길 수 있습니다. 낡은 틀을 비워내야 새로운 행운이 들어설 자리가 생깁니다.' },
+            { num: 'XVII', name: '별 (The Star)', bias: 11, desc: '어두운 밤하늘에 희망의 별빛이 반짝입니다. 간절히 바라던 소망에 한 걸음 더 가까워지는 치유와 영감의 날입니다.' },
+            { num: 'XVIII', name: '달 (The Moon)', bias: -6, desc: '감수성이 예민해지고 안개 속을 걷는 듯 모호함이 생길 수 있습니다. 중요한 결정은 명확해질 때까지 미루세요.' },
+            { num: 'XIX', name: '태양 (The Sun)', bias: 14, desc: '구름 한 점 없는 찬란한 태양처럼 모든 일이 명쾌하게 풀립니다. 활력과 기쁨이 넘치는 최고의 길일입니다.' },
+            { num: 'XXI', name: '세계 (The World)', bias: 13, desc: '하나의 사이클이 성공적으로 완성됩니다. 노력의 보상을 받고 더 넓은 세상으로 도약하는 성취의 순간입니다.' }
+        ];
+
+        const ICHING_HEXAGRAMS = [
+            { name: '지천태(地天泰)', bias: 10, desc: '하늘과 땅의 기운이 교감하여 만사가 순조롭게 풀리는 태평성대의 괘입니다.' },
+            { name: '화천대유(火天大有)', bias: 12, desc: '태양이 하늘 높이 떠 온 세상을 비추듯 큰 성취와 풍요가 따르는 대길의 괘입니다.' },
+            { name: '풍뢰익(風雷益)', bias: 8, desc: '바람과 우레가 서로 도우니 이익이 늘어나고 과감한 실행이 복을 부르는 괘입니다.' },
+            { name: '수화기제(水火旣濟)', bias: 5, desc: '이미 목표를 이루었으니 현재의 균형을 잘 지키고 방심하지 않으면 길한 괘입니다.' },
+            { name: '산수몽(山水蒙)', bias: -4, desc: '안개가 산을 덮은 형상이니 서두르지 말고 배움과 준비에 힘써야 하는 괘입니다.' },
+            { name: '수산건(水山蹇)', bias: -9, desc: '앞에 험한 산과 물이 가로놓였으니 무리한 전진을 멈추고 지혜롭게 때를 기다려야 합니다.' },
+            { name: '천지비(天地否)', bias: -11, desc: '기운이 막혀 소통이 쉽지 않은 때이므로 언행을 삼가고 내면을 수양하며 자중해야 합니다.' },
+            { name: '택화혁(澤火革)', bias: 3, desc: '묵은 것을 버리고 새롭게 변혁할 때 길함이 찾아오는 쇄신의 괘입니다.' }
+        ];
+
+        const LUCKY_COLORS = ['에메랄드 그린', '골든 옐로우', '로열 인디고', '실버 화이트', '코랄 피치', '터콰이즈 블루', '바이올렛 퍼플'];
+        const LUCKY_DIRECTIONS = ['동쪽', '서쪽', '남쪽', '북쪽', '동남쪽', '동북쪽', '서남쪽', '서북쪽'];
+
+        // =========================================================================
+        // 2. 상태 관리 및 유틸리티 함수
+        // =========================================================================
+        let currentTab = 'today'; // 'today' | 'week'
+        let selectedDate = new Date(); // 현재 조회 기준 날짜
+        let userProfile = {
+            name: '',
+            birthDate: '1995-05-15',
+            birthTime: 'unknown'
+        };
+        let lastRenderedResult = null;
+
+        // 토스트 알림 함수 (alert 금지 규칙 준수)
+        function showToast(msg) {
+            const toast = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 2600);
+        }
+
+        // 결정론적 해시 함수 (동일한 생년월일 + 날짜에는 일관된 천기 제공)
+        function deterministicHash(str) {
+            let hash = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                hash ^= str.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return Math.abs(hash);
+        }
+
+        // 서양 별자리 판별
+        function getWesternZodiac(month, day) {
+            for (const z of ZODIAC_SIGNS) {
+                const [sm, sd] = z.start;
+                const [em, ed] = z.end;
+                if ((month === sm && day >= sd) || (month === em && day <= ed)) {
+                    return z;
+                }
+            }
+            return ZODIAC_SIGNS[0];
+        }
+
+        // 동양 사주 간지 및 띠 계산 (간략화된 만세력 알고리즘)
+        function getEasternSaju(dateObj) {
+            const year = dateObj.getFullYear();
+            const month = dateObj.getMonth() + 1;
+            const day = dateObj.getDate();
+
+            const yearGanIdx = (year - 4) % 10;
+            const yearJiIdx = (year - 4) % 12;
+            const animal = ZODIAC_ANIMALS[(yearJiIdx + 12) % 12];
+
+            // 기준일(1900-01-01 = 갑술일, index 10)로부터 경과 일수 계산
+            const baseDate = new Date(1900, 0, 1);
+            const target = new Date(year, month - 1, day);
+            const diffDays = Math.floor((target - baseDate) / (1000 * 60 * 60 * 24));
+            const dayGanIdx = ((diffDays % 10) + 10) % 10;
+            const dayJiIdx = ((diffDays + 10) % 12 + 12) % 12;
+
+            return {
+                yearGanji: CHEONGAN[(yearGanIdx + 10) % 10] + JIJI[(yearJiIdx + 12) % 12],
+                dayGanji: CHEONGAN[dayGanIdx] + JIJI[dayJiIdx],
+                ohaeng: OHAENG[dayGanIdx],
+                animal: animal,
+                dayGanIdx,
+                dayJiIdx
+            };
+        }
+
+        // 수비학 생명수 계산
+        function getLifePathNumber(dateStr) {
+            const digits = dateStr.replace(/\D/g, '');
+            let sum = 0;
+            for (const ch of digits) sum += parseInt(ch, 10);
+            while (sum > 9 && sum !== 11 && sum !== 22) {
+                sum = String(sum).split('').reduce((a, b) => a + parseInt(b, 10), 0);
+            }
+            return sum;
+        }
+
+        // =========================================================================
+        // 3. 동서양 종합 운세 산출 엔진 (0~4 잎사귀 매핑)
+        // =========================================================================
+        function calculateFortuneForDate(profile, targetDate) {
+            const dateKey = `${targetDate.getFullYear()}-${targetDate.getMonth() + 1}-${targetDate.getDate()}`;
+            const seedStr = `${profile.birthDate}_${profile.birthTime}_${dateKey}`;
+            const hash = deterministicHash(seedStr);
+
+            // 사용자 기본 명식 & 별자리
+            const [by, bm, bd] = profile.birthDate.split('-').map(Number);
+            const birthDateObj = new Date(by, bm - 1, bd);
+            const userSaju = getEasternSaju(birthDateObj);
+            const todaySaju = getEasternSaju(targetDate);
+            const zodiac = getWesternZodiac(bm, bd);
+            const lifeNum = getLifePathNumber(profile.birthDate);
+
+            // 1) 사주 명리 점수 (일진과 본명 일간의 상생/상극 시뮬레이션)
+            const ohaengDiff = Math.abs(userSaju.dayGanIdx - todaySaju.dayGanIdx);
+            const sajuBase = 68 + ((hash % 29) - 10) + (ohaengDiff % 2 === 0 ? 7 : -3);
+            const sajuScore = Math.max(30, Math.min(99, sajuBase));
+
+            // 2) 서양 점성술 점수
+            const astroHash = deterministicHash(seedStr + '_astro');
+            const astroScore = Math.max(30, Math.min(99, 66 + (astroHash % 33)));
+
+            // 3) 타로 카드 추출
+            const tarotIdx = deterministicHash(seedStr + '_tarot') % TAROT_CARDS.length;
+            const tarot = TAROT_CARDS[tarotIdx];
+            const tarotScore = Math.max(25, Math.min(99, 72 + tarot.bias + ((hash >> 3) % 15)));
+
+            // 4) 수비학 & 주역 64괘
+            const ichingIdx = deterministicHash(seedStr + '_iching') % ICHING_HEXAGRAMS.length;
+            const iching = ICHING_HEXAGRAMS[ichingIdx];
+            const luckyTodayNum = ((lifeNum + targetDate.getDate()) % 9) + 1;
+            const numScore = Math.max(28, Math.min(99, 70 + iching.bias + ((hash >> 5) % 16)));
+
+            // 종합 행운 지수 (가중 평균)
+            const totalScore = Math.round(
+                sajuScore * 0.30 +
+                astroScore * 0.25 +
+                tarotScore * 0.25 +
+                numScore * 0.20
+            );
+
+            // 잎사귀 개수 결정 (아주 좋음 = 4잎, 순차적으로 1잎씩 제거)
+            // 82점 이상: 4잎 (아주 좋음)
+            // 68~81점: 3잎 (좋음)
+            // 54~67점: 2잎 (보통)
+            // 40~53점: 1잎 (주의)
+            // 39점 이하: 0잎 (자중/휴식)
+            let leaves = 4;
+            if (totalScore >= 82) leaves = 4;
+            else if (totalScore >= 68) leaves = 3;
+            else if (totalScore >= 54) leaves = 2;
+            else if (totalScore >= 40) leaves = 1;
+            else leaves = 0;
+
+            // 명리학 풀이 문구 생성
+            const sajuRelations = [
+                '천간과 지지가 상생하여 귀인의 도움과 뜻밖의 횡재수가 따릅니다.',
+                '오행의 흐름이 원만하여 추진하던 일에 안정적인 탄력이 붙습니다.',
+                '기운이 다소 교차하니 급하게 서두르기보다 원칙을 지키는 것이 유리합니다.',
+                '일진의 기운이 강해 에너지를 아끼고 주변과 화합할 때 복이 들어옵니다.'
+            ];
+            const sajuDesc = sajuScore >= 80 ? sajuRelations[0] :
+                             sajuScore >= 65 ? sajuRelations[1] :
+                             sajuScore >= 50 ? sajuRelations[2] : sajuRelations[3];
+
+            // 점성술 풀이 문구 생성
+            const aspects = ['목성 트라인(Trine)', '금성 섹스타일(Sextile)', '태양 컨정션(Conjunction)', '토성 스퀘어(Square)', '수성 오포지션(Opposition)'];
+            const aspectName = astroScore >= 75 ? aspects[hash % 3] : aspects[3 + (hash % 2)];
+            const astroDesc = astroScore >= 75
+                ? `${zodiac.name}의 수호성(${zodiac.ruler})이 길각을 이루어 매력과 직관력이 상승합니다. 대인관계와 새로운 시도에 행운이 깃듭니다.`
+                : `${zodiac.name}에 행성의 긴장각이 형성되어 세심한 확인이 필요합니다. 감정적인 대응을 줄이고 차분히 일상을 정돈하세요.`;
+
+            return {
+                dateObj: targetDate,
+                totalScore,
+                leaves,
+                userSaju,
+                todaySaju,
+                zodiac,
+                lifeNum,
+                sajuScore,
+                sajuDesc,
+                astroScore,
+                aspectName,
+                astroDesc,
+                tarot,
+                tarotScore,
+                iching,
+                luckyTodayNum,
+                numScore,
+                luckyColor: LUCKY_COLORS[hash % LUCKY_COLORS.length],
+                luckyDir: LUCKY_DIRECTIONS[(hash >> 2) % LUCKY_DIRECTIONS.length],
+                luckyNums: `${luckyTodayNum}, ${((luckyTodayNum + 4) % 9) + 1}`
+            };
+        }
+
+        // =========================================================================
+        // 4. 네잎클로버 SVG 및 UI 렌더링 엔진
+        // =========================================================================
+        function updateCloverVisual(leavesCount, totalScore) {
+            const gradeMeta = {
+                4: {
+                    label: '아주 좋음 (4잎 만개)',
+                    badgeClass: 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300',
+                    dotColor: 'bg-emerald-400',
+                    quote: '네 장의 잎이 모두 찬란하게 피어났습니다! 동서양의 길성이 한곳에 모여 기적 같은 행운과 성취를 부릅니다.'
+                },
+                3: {
+                    label: '좋음 (3잎 행운)',
+                    badgeClass: 'bg-teal-500/20 border-teal-400/50 text-teal-300',
+                    dotColor: 'bg-teal-400',
+                    quote: '세 장의 잎이 싱그럽게 뻗어 있습니다. 안정적인 흐름 속에서 노력한 만큼의 보람과 기분 좋은 소식이 찾아옵니다.'
+                },
+                2: {
+                    label: '보통 (2잎 균형)',
+                    badgeClass: 'bg-amber-500/20 border-amber-400/50 text-amber-300',
+                    dotColor: 'bg-amber-400',
+                    quote: '두 장의 잎이 조화를 이룹니다. 큰 기복 없이 평온한 하루이니 욕심을 내려놓고 일상의 작은 기쁨을 챙기세요.'
+                },
+                1: {
+                    label: '주의 (1잎 새싹)',
+                    badgeClass: 'bg-orange-500/20 border-orange-400/50 text-orange-300',
+                    dotColor: 'bg-orange-400',
+                    quote: '한 장의 여린 잎만 남아 바람을 견디고 있습니다. 돌다리도 두드려 보고 말과 행동을 신중히 아끼는 지혜가 필요합니다.'
+                },
+                0: {
+                    label: '자중/휴식 (잎이 졌음)',
+                    badgeClass: 'bg-rose-500/20 border-rose-400/50 text-rose-300',
+                    dotColor: 'bg-rose-400',
+                    quote: '모든 잎을 잠시 비워내고 뿌리에 에너지를 모으는 날입니다. 무리한 도전은 멈추고 충분한 휴식으로 내일을 준비하세요.'
+                }
+            };
+
+            const meta = gradeMeta[leavesCount];
+            const badge = document.getElementById('luck-grade-badge');
+            badge.className = `px-4 py-1.5 rounded-full border font-bold text-sm flex items-center gap-2 transition-all ${meta.badgeClass}`;
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full ${meta.dotColor} animate-ping"></span><span>${meta.label}</span>`;
+
+            document.getElementById('fortune-score-text').textContent = `종합 행운 지수 ${totalScore}점`;
+            document.getElementById('clover-summary-quote').textContent = `"${meta.quote}"`;
+
+            // 잎사귀 SVG 순차 제거 / 활성화 애니메이션
+            // 제거 순서: 4번(좌측) -> 3번(하단) -> 2번(우측) -> 1번(상단)
+            for (let i = 1; i <= 4; i++) {
+                const leafGroup = document.getElementById(`leaf-${i}`);
+                const leafPath = leafGroup.querySelector('path:first-child');
+                const veinPath = leafGroup.querySelector('path:last-child');
+                const baseRotation = (i - 1) * 90;
+
+                if (i <= leavesCount) {
+                    // 활성화된 잎
+                    leafGroup.style.opacity = '1';
+                    leafGroup.setAttribute('transform', `rotate(${baseRotation} 120 120) scale(1)`);
+                    leafPath.setAttribute('fill', leavesCount === 4 ? 'url(#leafGoldGrad)' : 'url(#leafActiveGrad)');
+                    leafPath.setAttribute('stroke', leavesCount === 4 ? '#fef08a' : '#bbf7d0');
+                    leafPath.removeAttribute('stroke-dasharray');
+                    veinPath.style.opacity = '0.55';
+                } else {
+                    // 제거된(떨어진) 잎: 잎이 흩날려 사라진 자리만 은은한 점선 실루엣으로 남김
+                    leafGroup.style.opacity = '0.32';
+                    leafGroup.setAttribute('transform', `rotate(${baseRotation} 120 120) scale(0.86)`);
+                    leafPath.setAttribute('fill', 'url(#leafEmptyGrad)');
+                    leafPath.setAttribute('stroke', '#475569');
+                    leafPath.setAttribute('stroke-dasharray', '3 3');
+                    veinPath.style.opacity = '0';
+                }
+            }
+
+            // 4개의 잎 상태 인디케이터 도트 업데이트
+            const dotsContainer = document.getElementById('leaf-count-dots');
+            dotsContainer.innerHTML = '';
+            for (let i = 1; i <= 4; i++) {
+                const active = i <= leavesCount;
+                const dot = document.createElement('span');
+                dot.className = active
+                    ? 'w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_#4ade80] transition-all'
+                    : 'w-3 h-3 rounded-full bg-slate-800 border border-slate-600 transition-all';
+                dotsContainer.appendChild(dot);
+            }
+
+            // 하단 범례 하이라이트
+            for (let k = 0; k <= 4; k++) {
+                const el = document.getElementById(`legend-${k}`);
+                if (k === leavesCount) {
+                    el.classList.add('border-emerald-400', 'bg-emerald-950/50', 'scale-105', 'shadow-md');
+                    el.classList.remove('border-slate-800', 'bg-slate-950/50');
+                } else {
+                    el.classList.remove('border-emerald-400', 'bg-emerald-950/50', 'scale-105', 'shadow-md');
+                    el.classList.add('border-slate-800', 'bg-slate-950/50');
+                }
+            }
+        }
+
+        // 상세 텍스트 및 사용자 배지 렌더링
+        function renderDetailCards(data, isWeeklySummary = false) {
+            lastRenderedResult = data;
+
+            // 사용자 명식 & 별자리 배지 업데이트
+            const badgesEl = document.getElementById('user-astro-badges');
+            const namePrefix = userProfile.name ? `<span class="text-emerald-300 font-semibold">${userProfile.name}</span>님의 천기:` : '분석된 천기:';
+            badgesEl.innerHTML = `
+                ${namePrefix}
+                <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/25">${data.userSaju.yearGanji}년 · ${data.userSaju.animal}</span>
+                <span class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">${data.zodiac.name}</span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">수비학 ${data.lifeNum}번</span>
+            `;
+
+            // 날짜 헤더
+            const daysKo = ['일', '월', '화', '수', '목', '금', '토'];
+            const d = data.dateObj;
+            if (isWeeklySummary) {
+                document.getElementById('target-period-label').textContent = "THIS WEEK'S INTEGRATED FORTUNE";
+                document.getElementById('target-date-text').textContent = `${data.weekRangeText} (주간 종합)`;
+            } else {
+                document.getElementById('target-period-label').textContent = "TODAY'S FORTUNE";
+                document.getElementById('target-date-text').textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${daysKo[d.getDay()]})`;
+            }
+
+            // 클로버 업데이트
+            updateCloverVisual(data.leaves, data.totalScore);
+
+            // 4대 점술 카드 업데이트
+            document.getElementById('saju-meta').textContent = `${data.todaySaju.dayGanji}일 · ${data.todaySaju.ohaeng} 기운`;
+            document.getElementById('saju-score-badge').textContent = `${data.sajuScore}점`;
+            document.getElementById('saju-desc').textContent = data.sajuDesc;
+
+            document.getElementById('astro-meta').textContent = `${data.zodiac.name} · ${data.aspectName}`;
+            document.getElementById('astro-score-badge').textContent = `${data.astroScore}점`;
+            document.getElementById('astro-desc').textContent = data.astroDesc;
+
+            document.getElementById('tarot-meta').textContent = `${data.tarot.num}. ${data.tarot.name}`;
+            document.getElementById('tarot-score-badge').textContent = `${data.tarotScore}점`;
+            document.getElementById('tarot-desc').textContent = data.tarot.desc;
+
+            document.getElementById('num-meta').textContent = `행운수 ${data.luckyTodayNum} · ${data.iching.name}`;
+            document.getElementById('num-score-badge').textContent = `${data.numScore}점`;
+            document.getElementById('num-desc').textContent = data.iching.desc;
+
+            // 개운 부적 정보
+            document.getElementById('lucky-color').textContent = data.luckyColor;
+            document.getElementById('lucky-dir').textContent = data.luckyDir;
+            document.getElementById('lucky-num').textContent = data.luckyNums;
+        }
+
+        // =========================================================================
+        // 5. 이번 주 운세 계산 및 요일별 미니 클로버 렌더링
+        // =========================================================================
+        function getWeekDates(baseDate) {
+            const curr = new Date(baseDate);
+            const day = curr.getDay(); // 0(일) ~ 6(토)
+            const diffToMonday = day === 0 ? -6 : 1 - day;
+            const monday = new Date(curr);
+            monday.setDate(curr.getDate() + diffToMonday);
+
+            const week = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                week.push(d);
+            }
+            return week;
+        }
+
+        function renderWeeklyView() {
+            const today = new Date();
+            const weekDates = getWeekDates(today);
+            const weekResults = weekDates.map(d => calculateFortuneForDate(userProfile, d));
+
+            // 주간 평균 점수 및 잎사귀 산출
+            const avgScore = Math.round(weekResults.reduce((acc, r) => acc + r.totalScore, 0) / 7);
+            const avgSaju = Math.round(weekResults.reduce((acc, r) => acc + r.sajuScore, 0) / 7);
+            const avgAstro = Math.round(weekResults.reduce((acc, r) => acc + r.astroScore, 0) / 7);
+            const avgTarot = Math.round(weekResults.reduce((acc, r) => acc + r.tarotScore, 0) / 7);
+            const avgNum = Math.round(weekResults.reduce((acc, r) => acc + r.numScore, 0) / 7);
+
+            let weekLeaves = 4;
+            if (avgScore >= 80) weekLeaves = 4;
+            else if (avgScore >= 68) weekLeaves = 3;
+            else if (avgScore >= 55) weekLeaves = 2;
+            else if (avgScore >= 42) weekLeaves = 1;
+            else weekLeaves = 0;
+
+            // 최고 길일 찾기
+            const bestDay = [...weekResults].sort((a, b) => b.totalScore - a.totalScore)[0];
+            const daysKo = ['일', '월', '화', '수', '목', '금', '토'];
+            const bestDayName = `${bestDay.dateObj.getMonth() + 1}/${bestDay.dateObj.getDate()}(${daysKo[bestDay.dateObj.getDay()]})`;
+
+            const startD = weekDates[0];
+            const endD = weekDates[6];
+            const weekRangeText = `${startD.getMonth() + 1}월 ${startD.getDate()}일 ~ ${endD.getMonth() + 1}월 ${endD.getDate()}일`;
+
+            // 주간 종합 데이터 객체 구성
+            const weeklySummaryData = {
+                ...bestDay,
+                weekRangeText,
+                totalScore: avgScore,
+                leaves: weekLeaves,
+                sajuScore: avgSaju,
+                astroScore: avgAstro,
+                tarotScore: avgTarot,
+                numScore: avgNum,
+                sajuDesc: `이번 주 사주 흐름은 전반적으로 ${avgSaju >= 70 ? '상생의 기운이 강해 추진력이 붙는 주간' : '내실을 다지며 신중히 움직여야 하는 주간'}입니다. 특히 ${bestDayName}에 천운이 가장 강하게 작용합니다.`,
+                astroDesc: `주간 천궁도에서 ${bestDay.zodiac.name}의 에너지가 상승합니다. ${bestDayName} 전후로 귀인과의 만남이나 반가운 소식을 기대해 보세요.`
+            };
+
+            renderDetailCards(weeklySummaryData, true);
+
+            // 7일 미니 클로버 타임라인 렌더링
+            const grid = document.getElementById('weekly-days-grid');
+            grid.innerHTML = '';
+
+            weekResults.forEach((res, idx) => {
+                const isToday = res.dateObj.toDateString() === today.toDateString();
+                const dayLabel = daysKo[res.dateObj.getDay()];
+                const dateNum = res.dateObj.getDate();
+
+                // 미니 4잎 클로버 아이콘 HTML 생성
+                let miniLeavesHtml = '';
+                for (let l = 1; l <= 4; l++) {
+                    const active = l <= res.leaves;
+                    miniLeavesHtml += `<span class="w-2 h-2 rounded-full ${active ? 'bg-emerald-400' : 'bg-slate-700'}"></span>`;
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `p-2 sm:p-3 rounded-2xl border text-center transition-all flex flex-col items-center gap-1.5 cursor-pointer hover:border-emerald-400/60 ${
+                    isToday
+                        ? 'bg-emerald-950/50 border-emerald-500/60 shadow-md'
+                        : 'bg-slate-950/60 border-slate-800/90'
+                }`;
+                btn.innerHTML = `
+                    <span class="text-[11px] font-semibold ${idx === 5 ? 'text-indigo-400' : idx === 6 ? 'text-rose-400' : 'text-slate-400'}">${dayLabel}</span>
+                    <span class="text-xs sm:text-sm font-bold text-white">${dateNum}</span>
+                    <div class="grid grid-cols-2 gap-0.5 my-0.5" title="${res.leaves}잎">
+                        ${miniLeavesHtml}
+                    </div>
+                    <span class="text-[10px] font-bold text-emerald-300">${res.leaves}잎</span>
+                `;
+
+                btn.addEventListener('click', () => {
+                    renderDetailCards(res, false);
+                    showToast(`${res.dateObj.getMonth() + 1}월 ${dateNum}일(${dayLabel}) 상세 운세 (${res.leaves}잎)`);
+                });
+
+                grid.appendChild(btn);
+            });
+        }
+
+        // 탭 전환 핸들러
+        function switchTab(tab) {
+            currentTab = tab;
+            const tabToday = document.getElementById('tab-today');
+            const tabWeek = document.getElementById('tab-week');
+            const weeklyCard = document.getElementById('weekly-timeline-card');
+
+            if (tab === 'today') {
+                tabToday.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-md cursor-pointer';
+                tabWeek.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-white cursor-pointer';
+                weeklyCard.classList.add('hidden');
+                const todayData = calculateFortuneForDate(userProfile, new Date());
+                renderDetailCards(todayData, false);
+            } else {
+                tabWeek.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-md cursor-pointer';
+                tabToday.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-white cursor-pointer';
+                weeklyCard.classList.remove('hidden');
+                renderWeeklyView();
+            }
+        }
+
+        // 결과 클립보드 복사 (document.execCommand 사용)
+        function copyFortuneResult() {
+            if (!lastRenderedResult) return;
+            const r = lastRenderedResult;
+            const text = `[🍀 오늘의 행운 - 동서양 종합 점술]\n` +
+                         `• 행운 클로버: ${r.leaves}잎 (${r.totalScore}점)\n` +
+                         `• 명리 일진: ${r.todaySaju.dayGanji}일 (${r.sajuScore}점)\n` +
+                         `• 서양 점성술: ${r.zodiac.name} - ${r.aspectName} (${r.astroScore}점)\n` +
+                         `• 타로 카드: ${r.tarot.num}. ${r.tarot.name}\n` +
+                         `• 주역/수비학: ${r.iching.name} / 행운수 ${r.luckyNums}\n` +
+                         `• 개운 아이템: ${r.luckyColor} / ${r.luckyDir}`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('오늘의 행운 클로버 결과가 클립보드에 복사되었습니다!');
+            } catch (e) {
+                showToast('복사에 실패했습니다. 다시 시도해 주세요.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // =========================================================================
+        // 6. 초기화 및 이벤트 바인딩
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            // 로컬 스토리지에서 저장된 사용자 생년월일 복원
+            try {
+                const saved = localStorage.getItem('clover_fortune_profile');
+                if (saved) {
+                    userProfile = JSON.parse(saved);
+                }
+            } catch (e) {}
+
+            document.getElementById('user-name').value = userProfile.name || '';
+            document.getElementById('birth-date').value = userProfile.birthDate || '1995-05-15';
+            document.getElementById('birth-time').value = userProfile.birthTime || 'unknown';
+
+            // 폼 제출 이벤트
+            document.getElementById('fortune-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const birthVal = document.getElementById('birth-date').value;
+                if (!birthVal) {
+                    showToast('생년월일을 입력해 주세요.');
+                    return;
+                }
+                userProfile = {
+                    name: document.getElementById('user-name').value.trim(),
+                    birthDate: birthVal,
+                    birthTime: document.getElementById('birth-time').value
+                };
+                try {
+                    localStorage.setItem('clover_fortune_profile', JSON.stringify(userProfile));
+                } catch (err) {}
+
+                switchTab(currentTab);
+                showToast('동서양의 모든 천기를 모아 클로버를 피워냈습니다!');
+            });
+
+            // 초기 오늘의 운세 실행
+            switchTab('today');
+        });
+    </script>
+</body>
+</html>
